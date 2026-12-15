@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor networks: an illustrated introduction</title>
+<meta name="description" content="From quantum matter to
+quantum-inspired simulation: tensors as shapes with legs, matrix product
+states, DMRG and quantics tensor trains, explained with diagrams and
+animations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4v8M6 26l5-5M26 26l-5-5' stroke='%23005E73' stroke-width='3'/%3E%3Ccircle cx='16' cy='18' r='7' fill='%2300C1D4' stroke='%23005E73' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">An illustrated introduction</p>
+<h1
+id="tensor-networks-from-quantum-matter-to-quantum-inspired-simulation">Tensor
+networks: from quantum matter to quantum-inspired simulation</h1>
+<figure>
+<img src="img/tt-factorization.webp"
+alt="A tensor T with five indices, first as a formula, then as a box with five legs, is split one bond at a time into a chain of small tensors: a tensor train." />
+<figcaption aria-hidden="true">A tensor T with five indices, first as a
+formula, then as a box with five legs, is split one bond at a time into
+a chain of small tensors: a tensor train.</figcaption>
+</figure>
+<h2 id="the-problem-far-too-many-numbers">The problem: far too many
+numbers</h2>
+<p>Think of a chain of tiny magnets (spins), each pointing either up or
+down. Two spins can be arranged in 4 ways, three spins in 8 ways, and
+every additional spin doubles the count. A quantum state assigns one
+number to <em>every</em> arrangement at the same time. For 50 spins
+these are already about a million billion numbers; for 300 spins there
+would be more numbers than atoms in the observable universe. No computer
+can store that.</p>
+<p>The good news: the states that matter in nature, for example the
+state of a material at low temperature, use only a tiny fraction of this
+freedom. Particles mostly interact with their neighbors, so in many
+important cases their quantum correlations (entanglement) stay limited.
+Tensor networks are built to exploit exactly this.</p>
+<h2 id="tensors-are-shapes-with-legs">Tensors are shapes with legs</h2>
+<p>A tensor is simply a table of numbers. In tensor-network diagrams we
+draw it as a shape with legs: one leg for each index you need to look up
+an entry. A number has no legs, a vector has one, a matrix has two, and
+so on. These pictures replace long formulas and make complicated
+calculations easier to follow.</p>
+<figure>
+<img src="img/tensor-basics.svg"
+alt="The same objects in two languages: each leg of the drawing is one index of the formula." />
+<figcaption aria-hidden="true">The same objects in two languages: each
+leg of the drawing is one index of the formula.</figcaption>
+</figure>
+<h2 id="two-basic-moves-contracting-and-factoring">Two basic moves:
+contracting and factoring</h2>
+<p><strong>Contracting</strong> means joining two tensors along a shared
+leg. The joined leg is summed over, and what remains is one new tensor
+with all the open legs. Matrix multiplication is the simplest
+example.</p>
+<figure>
+<img src="img/contraction.svg"
+alt="Contracting two tensors: the shared leg j is summed over, just like in matrix multiplication." />
+<figcaption aria-hidden="true">Contracting two tensors: the shared leg j
+is summed over, just like in matrix multiplication.</figcaption>
+</figure>
+<p><strong>Factoring</strong> goes the other way: one tensor is split
+into smaller pieces, typically with the singular value decomposition
+(SVD). The middle piece (diamond) holds the singular values, a kind of
+importance weight. Keeping only the largest ones compresses the data
+with a controlled error, much like a JPEG image keeps the visible
+details and drops the rest.</p>
+<figure>
+<img src="img/factorization.svg"
+alt="Factoring a tensor and keeping only the largest singular values." />
+<figcaption aria-hidden="true">Factoring a tensor and keeping only the
+largest singular values.</figcaption>
+</figure>
+<h2 id="matrix-product-states">Matrix product states</h2>
+<p>Repeating the factoring step turns one huge tensor into a chain of
+small ones (this is what the animation at the top of the page shows): a
+<strong>matrix product state (MPS)</strong>, also called a tensor train.
+Each tensor carries one physical leg (one particle). The connecting legs
+carry the correlations between neighbors, and their size, the <em>bond
+dimension</em> χ, is a single knob that trades accuracy for computing
+cost. As long as the bond dimension stays small, the memory grows only
+in proportion to the number of particles instead of doubling with each
+one.</p>
+<figure>
+<img src="img/mps.svg"
+alt="One huge tensor versus a chain of small tensors (MPS)." />
+<figcaption aria-hidden="true">One huge tensor versus a chain of small
+tensors (MPS).</figcaption>
+</figure>
+<h2 id="operators-and-algorithms">Operators and algorithms</h2>
+<p>Physical quantities such as the energy of a system (its Hamiltonian)
+can be written in the same chain form, as a <strong>matrix product
+operator (MPO)</strong>. Applying an MPO to an MPS, followed by
+compression, gives a new MPS. Software such as ITensor builds these
+operators automatically from a simple list of interaction terms.</p>
+<figure>
+<img src="img/mpo-mps-merge.webp"
+alt="Applying an operator (MPO, hexagons) to a state (MPS, circles): the two chains merge, then the bonds are slimmed down again (compression)." />
+<figcaption aria-hidden="true">Applying an operator (MPO, hexagons) to a
+state (MPS, circles): the two chains merge, then the bonds are slimmed
+down again (compression).</figcaption>
+</figure>
+<p>With these building blocks a whole toolbox of algorithms becomes
+possible:</p>
+<ul>
+<li><strong>Ground states with DMRG:</strong> the density matrix
+renormalization group improves two neighboring tensors at a time and
+sweeps back and forth along the chain until the energy is as low as
+possible.</li>
+<li><strong>Time evolution:</strong> following how a quantum system
+changes in time, for example after a sudden change of the system (a
+quench).</li>
+<li><strong>Measurements:</strong> magnetization, correlations,
+entanglement, all computed directly from the compressed state.</li>
+<li><strong>Quantum circuits:</strong> simulating quantum computers on
+classical hardware, as long as entanglement stays moderate.</li>
+</ul>
+<figure>
+<img src="img/dmrg-toy.webp"
+alt="DMRG on a chain of five quantum spins. Bottom: the two tensors being optimized light up as the sweep moves along the chain. Top: the dots show the current state, the dashed line the exact answer; with every step the dots move closer and the error shrinks." />
+<figcaption aria-hidden="true">DMRG on a chain of five quantum spins.
+Bottom: the two tensors being optimized light up as the sweep moves
+along the chain. Top: the dots show the current state, the dashed line
+the exact answer; with every step the dots move closer and the error
+shrinks.</figcaption>
+</figure>
+<h2 id="the-leap-quantum-inspired-computing">The leap: quantum-inspired
+computing</h2>
+<p>Nothing in the mathematics of an MPS requires quantum mechanics. Any
+huge table of numbers can be compressed this way, as long as its parts
+are only weakly “entangled” with each other. Using these techniques,
+born in quantum physics, for classical problems on ordinary computers is
+called <strong>quantum-inspired computing</strong>.</p>
+<h2 id="quantics-tensor-trains-one-bit-per-length-scale">Quantics tensor
+trains: one bit per length scale</h2>
+<p>Here is the trick that brings tensor networks to functions. Sample a
+function on an interval with 2<sup>n</sup> grid points. Each grid point
+has an address of n bits: the first bit says whether the point lies in
+the left or the right half, the second bit picks a quarter, the third an
+eighth, and so on. Each bit belongs to one length scale, from coarse to
+fine.</p>
+<figure>
+<img src="img/qtt-grid.webp"
+alt="Each bit halves the interval once more and doubles the number of grid points on the function f; the point x has the address 101. The bits become the legs of a quantics tensor train: plugging in 1, 0, 1 returns the value f(x)." />
+<figcaption aria-hidden="true">Each bit halves the interval once more
+and doubles the number of grid points on the function f; the point x has
+the address 101. The bits become the legs of a quantics tensor train:
+plugging in 1, 0, 1 returns the value f(x).</figcaption>
+</figure>
+<p>We now treat every bit like one of the spins from before. The list of
+all function values becomes a tensor with n legs, which we compress into
+a chain: a <strong>quantics tensor train (QTT)</strong>. Plugging the n
+bits of a grid point into its legs returns the function value there. For
+smooth functions the scales are only weakly correlated, so the bond
+dimension stays small. A function on a billion grid points (n = 30) can
+often be stored with just a few thousand numbers, and every additional
+bit doubles the resolution for the price of one more small tensor.</p>
+<h2 id="outlook-partial-differential-equations">Outlook: partial
+differential equations</h2>
+<p>Partial differential equations (PDEs) describe heat flow, fluid
+motion, waves and the deformation of structures. Classical solvers store
+the solution on a grid, and memory explodes when the grid is refined,
+especially in three dimensions. In the QTT format, derivatives become
+small MPOs, and the solution is found with the same algorithms used for
+quantum systems, such as DMRG-like sweeps and time stepping. If the
+solution stays compressible, the cost grows with the number of bits
+instead of the number of grid points.</p>
+<p>Where this really pays off, and where sharp features or turbulence
+make the bond dimension grow, is an open research question. We are
+identifying application areas for tensor-network methods in the
+numerical solution of differential equations.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://itensor.org">ITensor</a>: software library for
+tensor-network calculations.</li>
+<li><a href="https://tensornetwork.org">The Tensor Network</a>: open
+review site with introductions to MPS, MPO and algorithms.</li>
+<li><a href="https://tensor4all.org">tensor4all</a>: open research
+community and software for quantics tensor trains and tensor cross
+interpolation, with tutorials and lecture notes.</li>
+</ul>
+<p>For students who want to go deeper:</p>
+<ul>
+<li>R. Orús, “A practical introduction to tensor networks: Matrix
+product states and projected entangled pair states”, <em>Annals of
+Physics</em> 349, 117 (2014), <a
+href="https://doi.org/10.1016/j.aop.2014.06.013">doi:10.1016/j.aop.2014.06.013</a>.</li>
+<li>U. Schollwöck, “The density-matrix renormalization group in the age
+of matrix product states”, <em>Annals of Physics</em> 326, 96 (2011), <a
+href="https://doi.org/10.1016/j.aop.2010.09.012">doi:10.1016/j.aop.2010.09.012</a>.</li>
+<li>B. N. Khoromskij, “O(d log N)-quantics approximation of N-d tensors
+in high-dimensional numerical modeling”, <em>Constructive
+Approximation</em> 34, 257 (2011), <a
+href="https://doi.org/10.1007/s00365-011-9131-1">doi:10.1007/s00365-011-9131-1</a>.</li>
+</ul>
+</main>
+<footer>
+<p>Figures drawn with TikZ and <a href="https://www.manim.community">Manim Community</a>; the DMRG animation shows a real simulation with <a href="https://itensor.org">ITensor</a> (Julia). Repository: <a href="https://github.com/jmsett/tensor-networks">github.com/jmsett/tensor-networks</a>.</p>
+</footer>
+</body>
+</html>
